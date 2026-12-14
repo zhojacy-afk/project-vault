@@ -1,0 +1,4 @@
+interface:
+  display_name: "产品照片花字"
+  short_description: "按文案分组产品照片，生成排版稿并提取透明花字，用 Photoshop 合成分层源文件和成品。"
+  default_prompt: "使用 $product-photo-lettering，处理本批照片与文案，参考指定样式设计花字，交付原图合成的分层 PSD 和成品。"

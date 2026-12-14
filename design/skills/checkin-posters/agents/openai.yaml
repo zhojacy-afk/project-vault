@@ -1,0 +1,4 @@
+interface:
+  display_name: "签到图制作与整理"
+  short_description: "从需求表匹配海报，更新 Illustrator 模板并按统一尺寸导出签到图。"
+  default_prompt: "使用 $checkin-posters，按本期需求表整理海报，更新模板，导出 900 × 1300 图片，逐张检查并打包。"

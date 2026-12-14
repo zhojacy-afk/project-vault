@@ -1,0 +1,25 @@
+[Unit]
+Description=IME clipboard ciphertext relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ime-relay
+Group=ime-relay
+WorkingDirectory=/opt/ime-relay
+ExecStart=/usr/bin/python3 /opt/ime-relay/relay.py serve --bind 0.0.0.0 --port 443 --cert /etc/ime-relay/cert.pem --key /etc/ime-relay/key.pem --access-file /etc/ime-relay/access.txt
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=10
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/etc/ime-relay
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

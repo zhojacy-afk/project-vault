@@ -1,0 +1,8 @@
+node_modules/
+dist/
+docs/
+scripts/native-smoke.psjs
+*.log
+*.local.json
+.env*
+.DS_Store

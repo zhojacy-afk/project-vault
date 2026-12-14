@@ -1,0 +1,5 @@
+layer_id,path,new_name,category,action,master_id
+101,样例页/标题,活动标题,HEADER,,
+102,样例页/旧背景,,,archive,
+103,样例页/公共角标,共享角标,,share,104
+104,组件/角标母版,,,,

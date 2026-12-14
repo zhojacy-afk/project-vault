@@ -1,0 +1,12 @@
+node_modules/
+release/
+data/
+logs/
+credentials/
+canvas-data/
+generation-data/
+claude-agent/
+*.log
+*.local.json
+.env*
+.DS_Store

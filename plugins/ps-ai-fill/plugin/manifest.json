@@ -1,0 +1,16 @@
+{
+  "manifestVersion": 5,
+  "id": "com.local.selection-ai-fill.source",
+  "name": "选区 AI",
+  "version": "0.1.0",
+  "main": "index.html",
+  "host": { "app": "PS", "minVersion": "26.11.0", "data": { "apiVersion": 2 } },
+  "entrypoints": [{
+    "type": "panel", "id": "selectionAI", "label": { "default": "选区 AI" },
+    "minimumSize": { "width": 280, "height": 420 },
+    "maximumSize": { "width": 1800, "height": 2000 },
+    "preferredDockedSize": { "width": 340, "height": 740 },
+    "preferredFloatingSize": { "width": 360, "height": 780 }
+  }],
+  "requiredPermissions": { "network": { "domains": "all" }, "localFileSystem": "plugin" }
+}

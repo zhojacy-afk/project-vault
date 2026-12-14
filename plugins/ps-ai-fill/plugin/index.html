@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>选区 AI</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+  <main class="panel">
+    <header class="header"><div><div class="eyebrow">PHOTOSHOP / UXP</div><h1>选区 AI<span class="version">预览版</span></h1></div><span id="badge" class="badge">待配置</span></header>
+    <p class="intro">圈出想改变的地方，剩下的交给想象。</p>
+    <section class="section selection-section">
+      <div class="section-heading"><h2><span class="step">01</span>取景</h2><button id="capture" class="quiet small">读取当前选区</button></div>
+      <div id="empty" class="empty"><div class="selection-mark" aria-hidden="true"></div><p>先在画布上画一个选区</p><p class="muted">矩形、套索和羽化选区均可</p></div>
+      <div id="captureView" class="hidden"><img id="sourceImage" class="source-image" alt="将发送给模型的选区周边参考图"><p id="selectionInfo" class="caption"></p></div>
+    </section>
+    <section class="section">
+      <div class="section-heading"><h2><span class="step">02</span>描述修改</h2><span class="hint">也可以留空</span></div>
+      <label class="sr-label" for="prompt">希望在选区内生成的内容</label>
+      <textarea id="prompt" rows="4" maxlength="4000" placeholder="例如：一束从左侧照入的柔和阳光，保持原有透视和色调"></textarea>
+      <p class="caption">留空时，尝试移除选区内容并自然补全背景。</p>
+      <div class="action-row"><button id="generate" class="primary grow">生成填充</button><button id="cancel" class="quiet hidden">停止等待</button></div>
+      <p id="destination" class="privacy">请先配置图片编辑服务地址。</p>
+      <div id="status" class="status" role="status" aria-live="polite">填写连接信息后即可开始。</div>
+      <button id="retryDownload" class="quiet full hidden">重新下载已生成的图片</button>
+    </section>
+    <section id="resultSection" class="section hidden">
+      <div class="section-heading"><h2><span class="step">03</span>生成结果</h2><span id="resultCount" class="hint">1 张</span></div>
+      <img id="resultImage" class="result-image" alt="AI 生成结果预览">
+      <p id="resultInfo" class="caption">应用后会按原选区蒙版显示，可继续编辑边缘。</p>
+      <button id="apply" class="primary full">应用到新图层</button>
+    </section>
+    <section class="settings">
+      <button id="toggleSettings" class="settings-toggle" aria-expanded="true" aria-controls="settingsBody"><span>连接设置</span><span id="settingsChevron">−</span></button>
+      <div id="settingsBody">
+        <label for="baseUrl">中转站地址</label><input id="baseUrl" type="text" placeholder="https://api.example.com/v1" spellcheck="false">
+        <label for="apiKey">API Key</label><input id="apiKey" type="password" placeholder="仅在本机安全存储" autocomplete="off">
+        <label for="model">图片编辑模型</label><input id="model" type="text" value="gpt-image-2" spellcheck="false">
+        <p class="caption">模型名称以中转站账户实际可用为准。</p>
+        <div class="setting-row"><label for="padding">周边参考范围（%）</label><input id="padding" type="number" min="0" max="100" step="5" value="25"></div>
+        <p class="caption">每侧额外取景比例。生成分辨率为 1024 × 1024。</p>
+        <div class="action-row"><button id="save" class="quiet grow">保存连接</button><button id="forget" class="quiet">清除 Key</button></div>
+      </div>
+    </section>
+    <footer>结果以独立像素图层和可编辑蒙版加入画布。</footer>
+  </main>
+  <script src="main.js"></script>
+</body></html>

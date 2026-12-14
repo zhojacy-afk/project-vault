@@ -1,0 +1,4 @@
+interface:
+  display_name: "商品主图共享母版"
+  short_description: "将 PSD 或 PSB 整理为可复用母版，批量替换商品、标题、价格和背景，检查后导出。"
+  default_prompt: "使用 $product-psd-master，识别商品图版式，建立共享母版，按需求修改指定内容并检查导出结果。"

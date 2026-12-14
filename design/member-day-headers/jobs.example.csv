@@ -1,0 +1,4 @@
+template,name,width,height,title,headline,spec,price,product
+main-square.psd,01-main,800,800,示例活动,商品甲,一件,示例价,product-a.png
+flash-wide.psd,02-flash,800,640,示例活动,商品乙,两件,示例价,product-b.png
+choice-square.psd,03-choice,800,800,示例活动,,,,

@@ -1,0 +1,21 @@
+{
+  "name": "selection-ai-photoshop",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node scripts/check.js",
+    "package": "node scripts/package.js",
+    "test:ui": "node scripts/ui-check.js",
+    "build:smoke": "node scripts/build-native-smoke.js"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "jszip": "3.10.1",
+    "pngjs": "7.0.0",
+    "playwright": "1.62.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

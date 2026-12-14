@@ -1,0 +1,8 @@
+{
+  "name": "traffic-lens",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": { "start": "node server.mjs", "collect": "node collector.mjs", "test": "node --test" }
+}

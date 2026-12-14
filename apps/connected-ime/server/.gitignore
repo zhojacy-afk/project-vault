@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.pem
+*.key
+*.pfx
+*access*.txt
+*config*.txt

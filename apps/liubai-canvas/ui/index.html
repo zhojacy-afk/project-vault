@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f5f1"><meta name="description" content="留白，自带 API 的 AI 图片创作画布。自由生成、编排和导出你的想象。">
+  <title>留白 · AI 画布</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="claude-agent-ui.css">
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m5 12 14 0m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-cursor" viewBox="0 0 24 24"><path d="m5 3 14 10-7 1-3 7Z"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12V6a2 2 0 0 1 4 0v5-7a2 2 0 0 1 4 0v7-5a2 2 0 0 1 4 0v9c0 5-3 7-7 7-3 0-4-2-6-5l-3-4a2 2 0 0 1 3-3l1 2Z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 16 6-6 12 10m-6-5 3-3 3 3"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 7V4h16v3M12 4v16M8 20h8"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 20V5h7l2 3h9v12Z"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M3 9h10a7 7 0 0 1 0 14"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 4 5 5-5 5m5-5H11a7 7 0 0 0 0 14"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><rect x="8" y="8" width="8" height="8" rx="1"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m13 2 2.5 7.5L23 12l-7.5 2.5L13 22l-2.5-7.5L3 12l7.5-2.5Z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V3H3v13h5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 14 4-4m-6 5-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 3 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 -1)"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+</defs></svg>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="留白画布首页"><span class="brand-mark"><span></span><span></span></span><strong>留白</strong><small>CANVAS</small></a>
+  <span class="top-divider"></span>
+  <div class="project-name"><input id="projectTitle" aria-label="画布名称" value="我的灵感画布" maxlength="60"><span id="saveState">本地自动保存</span></div>
+  <div class="top-actions"><button class="button" id="openClaude" title="打开 Claude Agent 工作区">Claude Agent</button><button class="button" id="openTasks">记录 <span id="taskCount">0</span></button><button class="button connection" id="openSettings"><span class="status-dot"></span><span id="connectionLabel">连接模型</span><svg><use href="#i-settings"/></svg></button><button class="button export-button" id="exportMenuButton" aria-expanded="false"><svg><use href="#i-download"/></svg><span>导出</span></button></div>
+  <div id="exportMenu" class="menu" hidden><button id="exportPNG">导出为 PNG 图片</button><button id="exportProject">保存项目文件 .json</button><button id="importProject">打开项目文件</button></div>
+</header>
+<main id="workspace" tabindex="0" aria-label="创作画布，Shift 加左键拖动框选，X 或 Delete 删除，Ctrl+A 全选，空格拖动，Ctrl 加滚轮缩放">
+  <div id="canvasGrid" aria-hidden="true"></div>
+  <div class="canvas-meta"><span class="mini-line"></span><span>无限画布</span><span class="meta-divider">/</span><span id="objectCount">0 个元素</span></div>
+  <div id="world"><svg id="connections" class="connection-layer" aria-label="参考图连线"></svg></div>
+  <div id="selectionRect" class="selection-rect" aria-hidden="true" hidden></div>
+  <section id="welcome" class="welcome">
+    <div class="eyebrow">A LITTLE SPACE FOR BIG IDEAS</div>
+    <h1>把想象，<br>放进<span>画布。</span></h1>
+    <p>双击空白处，新建图片对话。<br>拖动图片锚点，把参考图连进对话框。</p>
+    <div class="welcome-actions"><button id="welcomeUpload"><svg><use href="#i-image"/></svg>上传第一张图片<svg><use href="#i-plus"/></svg></button><button id="welcomeChat"><svg><use href="#i-spark"/></svg>新建图片对话<svg><use href="#i-plus"/></svg></button></div>
+    <div class="welcome-foot"><span class="tiny-square"></span>你的接口，你的模型，你的创作空间。</div>
+  </section>
+</main>
+<nav class="tool-rail" aria-label="画布工具">
+  <button class="icon-button active" id="selectTool" title="选择工具 (V)" aria-label="选择工具" aria-pressed="true"><svg><use href="#i-cursor"/></svg></button>
+  <button class="icon-button" id="handTool" title="移动画布 (H / 空格)" aria-label="移动画布" aria-pressed="false"><svg><use href="#i-hand"/></svg></button>
+  <span class="rail-divider"></span>
+  <button class="icon-button" id="uploadButton" title="上传图片" aria-label="上传图片"><svg><use href="#i-image"/></svg></button>
+  <button class="icon-button" id="addChat" title="新建图片对话 (N)" aria-label="新建图片对话"><svg><use href="#i-spark"/></svg></button>
+  <button class="icon-button" id="addNote" title="添加文字 (T)" aria-label="添加文字"><svg><use href="#i-text"/></svg></button>
+  <span class="rail-divider"></span>
+  <button class="icon-button" id="undoButton" title="撤销 (Ctrl+Z)" aria-label="撤销" disabled><svg><use href="#i-undo"/></svg></button>
+  <button class="icon-button" id="redoButton" title="重做 (Ctrl+Shift+Z)" aria-label="重做" disabled><svg><use href="#i-redo"/></svg></button>
+</nav>
+<aside id="inspector" class="inspector" hidden aria-label="元素属性">
+  <div class="panel-heading"><span id="inspectorType">元素属性</span><button id="closeInspector" class="icon-button small" aria-label="关闭属性"><svg><use href="#i-close"/></svg></button></div>
+  <label>名称<input id="nodeTitle" maxlength="100"></label>
+  <div class="field-grid"><label>X<input type="number" id="nodeX"></label><label>Y<input type="number" id="nodeY"></label><label>宽度<input type="number" id="nodeW" min="40" max="8000"></label><label>高度<input type="number" id="nodeH" min="40" max="8000"></label></div>
+  <div id="noteFields"><label>文字内容<textarea id="noteText" rows="5" maxlength="5000"></textarea></label><label>字号<input type="number" id="noteFont" min="12" max="160"></label><div class="color-row" aria-label="文字卡片背景颜色"><button data-color="#f1eddf" style="--swatch:#f1eddf" aria-label="米色"></button><button data-color="#e3e8dc" style="--swatch:#e3e8dc" aria-label="绿色"></button><button data-color="#eadfe0" style="--swatch:#eadfe0" aria-label="粉色"></button><button data-color="#e1e6ed" style="--swatch:#e1e6ed" aria-label="蓝色"></button><button data-color="#ffffff" style="--swatch:#ffffff" aria-label="白色"></button></div></div>
+  <div id="imageFields"><p class="field-help">移到图片左右边缘，锚点会跟随鼠标；按住拖到对话框即可连接。点击连线可断开。</p><button id="downloadImage" class="button full"><svg><use href="#i-download"/></svg>下载原图</button><p id="imagePrompt" class="small-copy"></p></div>
+  <div class="node-actions"><button id="duplicateNode" class="button"><svg><use href="#i-copy"/></svg>复制</button><button id="deleteNode" class="button danger"><svg><use href="#i-trash"/></svg>删除</button></div>
+</aside>
+<template id="chatTemplate">
+<section class="node chat" aria-label="图片对话">
+ <div class="chat-heading" title="按住标题拖动对话框"><span class="chat-title"><svg><use href="#i-spark"/></svg><strong data-role="title">图片对话</strong></span><span class="chat-drag-hint">拖动移动</span><button data-role="delete" class="icon-button small" aria-label="删除对话框"><svg><use href="#i-close"/></svg></button></div>
+ <button class="input-anchor" data-role="anchor" aria-label="连接参考图" title="把图片锚点拖到这里"></button>
+ <div class="chat-reference"><span data-role="referenceCount" aria-live="polite">参考图 0 / 10</span><button data-role="uploadReferences" type="button">＋ 添加参考图</button><input data-role="referenceUpload" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden></div>
+ <div data-role="referenceGrid" class="reference-grid" hidden></div>
+ <div class="reference-help" data-role="referenceHelp">可批量上传，或从画布图片拉线连接</div>
+ <div class="prompt-shell"><textarea data-role="prompt" class="chat-prompt" aria-label="图片提示词" placeholder="描述画面，输入 @ 选择参考图…" maxlength="10000" aria-autocomplete="list" aria-expanded="false"></textarea><div data-role="mentionMenu" class="mention-menu" role="listbox" aria-label="选择要引用的参考图" hidden></div></div>
+ <div class="prompt-reference-help"><button data-role="mentionTrigger" type="button">@ 引用图片</button><span data-role="referenceError" role="status">点击缩略图也可插入引用</span></div>
+ <div class="chat-model-row"><select data-role="profile" aria-label="图片模型"></select><button class="text-button" data-role="options" title="选择图片尺寸与质量">图片参数</button></div>
+ <div class="chat-actions"><label class="chat-count">生成数量<select data-role="count" aria-label="生成数量"><option value="1">×1</option><option value="2">×2</option><option value="3">×3</option><option value="4">×4</option><option value="5">×5</option></select></label><button class="text-button" data-role="history">记录</button><button class="text-button" data-role="pause" hidden>暂停等待</button><button class="text-button" data-role="resume" hidden>继续查询</button><button class="generate-button" data-role="generate">生成 1 张</button></div>
+ <div class="chat-progress" data-role="progress" role="status">Ctrl + Enter 生成 · 拖动标题可移动</div><div class="chat-status" data-role="status"></div>
+</section>
+</template>
+<div id="selectionActions" class="selection-actions" hidden><span id="selectionCount" role="status" aria-live="polite"></span><button id="deleteSelected" type="button" title="X / Delete">删除所选</button><button id="clearSelection" type="button" title="Esc">取消选择</button></div>
+<div class="bottom-hint">Shift + 左键框选<span>·</span>X / Delete 删除<span>·</span>Ctrl+A 全选<span>·</span>双击新建对话</div>
+<div class="zoom-toolbar"><button id="zoomOut" class="icon-button small" aria-label="缩小"><svg><use href="#i-minus"/></svg></button><button id="zoomReset" title="重置为 100%">100%</button><button id="zoomIn" class="icon-button small" aria-label="放大"><svg><use href="#i-plus"/></svg></button><span></span><button id="fitCanvas" class="icon-button small" aria-label="适应全部内容" title="适应全部内容"><svg><use href="#i-fit"/></svg></button></div>
+<dialog id="settingsDialog">
+  <form id="settingsForm">
+    <div class="dialog-heading"><span class="dialog-icon"><svg><use href="#i-settings"/></svg></span><button type="button" id="closeSettings" class="icon-button" aria-label="关闭设置"><svg><use href="#i-close"/></svg></button></div>
+    <div class="eyebrow">BRING YOUR OWN MODEL</div><h2>模型与 Key。</h2><p class="dialog-intro" id="settingsIntro">每个模型单独配置，之后直接切换使用。</p><div id="settingsProfiles" class="profile-choices" role="group" aria-label="选择要配置的模型"></div>
+    <label for="apiBase">API 地址 <span>支持自定义中转站</span></label><input id="apiBase" type="url" placeholder="https://api.example.com/v1" required autocomplete="off"><p class="field-help" id="apiBaseHelp">填写服务商提供的 API 地址。</p>
+    <label for="imageModel">模型 ID</label><input id="imageModel" type="text" required maxlength="200" autocomplete="off">
+    <label for="apiKey">API Key <span id="keyStorageHint">仅在当前页面内存中使用</span></label><div class="key-field"><input id="apiKey" type="password" placeholder="填入你的 API Key" autocomplete="off" required><button type="button" id="toggleKey" aria-label="显示密钥">显示</button></div>
+    <div class="privacy-note"><svg><use href="#i-check"/></svg><p id="privacyText">Key 仅用于连接你填写的服务商。</p></div>
+    <div id="settingsStatus" class="settings-status" role="status" hidden></div>
+    <div class="dialog-actions"><button class="button" type="button" id="testConnection">测试连接</button><button class="primary-button" id="saveSettings" type="submit">保存并使用<svg><use href="#i-arrow"/></svg></button></div>
+  </form>
+</dialog>
+
+<dialog id="imageOptionsDialog"><form id="imageOptionsForm">
+<div class="panel-heading"><span class="eyebrow">IMAGE SETTINGS</span><button type="button" id="closeImageOptions" class="icon-button" aria-label="关闭图片参数">×</button></div>
+<h2>画面，由你决定。</h2><p id="optionsModel" class="dialog-intro"></p>
+<div id="gptOptions"><label for="imageSize">图片规格</label><select id="imageSize"></select><div id="customSizeFields" class="field-grid" hidden><label>宽度<input id="customWidth" type="number" value="1536" step="16"></label><label>高度<input id="customHeight" type="number" value="864" step="16"></label></div><label for="imageQuality">生成质量</label><select id="imageQuality"></select><div class="field-grid"><label>图片格式<select id="imageFormat"><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></select></label><label>背景<select id="imageBackground"></select></label></div><label id="compressionField" hidden>输出压缩质量 · 0–100<input id="imageCompression" type="number" min="0" max="100" value="90"></label></div>
+<div id="geminiOptions" hidden><label for="geminiRatio">画面比例</label><select id="geminiRatio"></select><label for="geminiResolution">图片分辨率</label><select id="geminiResolution"></select><p class="field-help">Gemini 使用比例与分辨率控制输出。支持范围随具体模型变化。</p></div>
+<p class="field-help">中转站可能有自己的规格限制；参数会随请求发送，实际输出以模型返回为准。</p><div class="dialog-actions"><button type="submit" class="primary-button">使用这些参数</button></div>
+</form></dialog>
+<dialog id="tasksDialog"><div class="panel-heading"><div><span class="eyebrow">GENERATION HISTORY</span><h2>每一次想象，都有记录。</h2></div><button id="closeTasks" class="icon-button" aria-label="关闭生成记录">×</button></div><p class="dialog-intro">断线不等于生成失败。这里可以继续查结果，不会自动重复扣费。</p><div id="taskList"></div></dialog>
+<input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp" multiple hidden><input type="file" id="projectInput" accept=".json,application/json" hidden>
+<div id="toast" role="status" class="toast" hidden></div>
+<script src="task-protocol.js" defer></script><script src="task-status.js" defer></script><script src="reference-model.js" defer></script><script src="claude-api.js" defer></script><script src="claude-agent-ui.js" defer></script><script src="app.js" defer></script>
+</body></html>

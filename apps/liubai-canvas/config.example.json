@@ -1,0 +1,18 @@
+{
+  "images": {
+    "base": "",
+    "model": "gpt-image-2",
+    "key": ""
+  },
+  "gemini": {
+    "base": "",
+    "model": "gemini-3.1-flash-image",
+    "key": ""
+  },
+  "claude": {
+    "base": "",
+    "model": "claude-sonnet-4-6",
+    "key": "",
+    "protocol": "native"
+  }
+}
